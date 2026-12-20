@@ -36,14 +36,17 @@ function termsOf(query) {
 }
 
 function search(filters) {
+  const years = {};
   const terms = termsOf(filters.q);
   const key = normalize(filters.q);
   let found = [];
   for (const { row, title, french, lookup } of entries) {
     if (filters.org && row[3] !== filters.org) continue;
-    if (filters.year && row[4].slice(0, 4) !== filters.year) continue;
     if (filters.facet && !row[5].includes(filters.facet)) continue;
     if (!terms.every(([term, exclusion]) => lookup.includes(term) !== exclusion)) continue;
+    const year = row[4].slice(0, 4);
+    if (year) years[year] = (years[year] || 0) + 1;
+    if (filters.year && year !== filters.year) continue;
     let score = 0;
     if (filters.sort === "relevance" && terms.length) {
       if (row[0].toLowerCase() === filters.q.trim().toLowerCase()) score += 120;
@@ -58,7 +61,7 @@ function search(filters) {
   if (filters.sort === "title") found.sort((a,b) => a.row[1].localeCompare(b.row[1],"en-CA"));
   else if (filters.sort === "oldest") found.sort((a,b) => a.row[6].localeCompare(b.row[6]) || a.row[0].localeCompare(b.row[0]));
   else if (filters.sort === "relevance" && terms.length) found.sort((a,b) => b.score - a.score);
-  return found;
+  return {found, years};
 }
 
 function publicRow(r) {
@@ -71,7 +74,7 @@ function publicRow(r) {
 function postResults(msg) {
   if (!ready) { queued = msg; return; }
   const cache = JSON.stringify(msg.filters);
-  if (latest?.cache !== cache) latest = { cache, found: search(msg.filters) };
+  if (latest?.cache !== cache) latest = { cache, ...search(msg.filters) };
   const { found } = latest;
   const size = 18;
   const max = Math.max(1, Math.ceil(found.length / size));
@@ -82,7 +85,7 @@ function postResults(msg) {
   }
   const selected = msg.random && found.length ? found[Math.floor(Math.random() * found.length)] : detail;
   self.postMessage({
-    type:"results", id:msg.id, total:found.length, page, max,
+    type:"results", years:latest.years, id:msg.id, total:found.length, page, max,
     rows:found.slice((page - 1) * size, page * size).map(x => publicRow(x.row)),
     selected: publicRow(selected?.row),
   });

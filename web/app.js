@@ -100,12 +100,16 @@ function configure(data) {
   addOptions($("year"), data.years.sort((a,b) => -alpha(a,b)));
   addOptions($("facet"), data.facets.sort(alpha), value => grave
     ? month.format(new Date(`2000-${value}-01T00:00:00Z`)) : value);
-  const summary = grave ? data.years.slice(0,10) : data.facets.sort((a,b)=>b[1]-a[1]).slice(0,9);
-  for (const [key,count] of summary) {
-    const tile = btn("", () => {$(grave ? "year" : "facet").value = key;schedule();$("result-heading").focus();},"statline");
-    tile.append(node("span",key),node("strong",number.format(count)));
+  for (const [year] of [...data.years].reverse()) {
+    const tile = btn("", () => {
+      $("year").value = $("year").value === year ? "" : year;
+      schedule();
+    }, "year-bar");
+    tile.dataset.year = year;
+    tile.append(node("strong",""),node("span","","bar"),node("span",year));
     $("summary").append(tile);
   }
+  $("all-years").onclick = () => { $("year").value = ""; schedule(); };
   if (initial.has("q") && $("query").value === "") $("query").value = initial.get("q").slice(0,240);
   for (const field of ["org","year","facet","sort"]) {
     const value = initial.get(field);
@@ -139,8 +143,18 @@ function card(row) {
 function show(data) {
   if (data.id !== requestId) return;
   page = data.page;
+  const peak = Math.max(1, ...Object.values(data.years));
+  for (const tile of $("summary").children) {
+    const year = tile.dataset.year;
+    const n = data.years[year] || 0;
+    tile.setAttribute("aria-pressed", String(year === $("year").value));
+    tile.setAttribute("aria-label", year + ", " + number.format(n) + (n === 1 ? " removal" : " removals"));
+    tile.firstChild.textContent = number.format(n);
+    tile.style.setProperty("--bar", (100*n/peak) + "%");
+  }
+  $("all-years").setAttribute("aria-pressed", String(!$("year").value));
   const count = `${number.format(data.total)} ${data.total === 1 ? "entry" : "entries"}`;
-  $("count").textContent = data.total ? count : "No matching entries";
+  $("count").textContent = (data.total ? count : "No matching entries") + ($("year").value ? " in " + $("year").value : "");
   $("results").replaceChildren(...data.rows.map(card));
   if (!data.total) {
     const empty = node("div",undefined,"panel");
@@ -272,7 +286,7 @@ for (const button of document.querySelectorAll("[data-q]")) button.addEventListe
 modal.addEventListener("close",()=>{sequence++;active=null;replaceHash();});
 if (initial.has("q")) $("query").value = initial.get("q").slice(0,240);
 try {
-  port = new Worker(new URL("./search-worker.mjs",import.meta.url),{type:"module"});
+  port = new Worker(new URL("./search-worker.mjs?v=log2",import.meta.url),{type:"module"});
   port.addEventListener("error",error);
   port.addEventListener("message",({data})=>{
     if (data.type === "progress" && !ready) $("count").textContent =

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17201c">
+<meta name="theme-color" content="#201839">
 <title>Removed Federal Dataset Lookup · CoolCode</title>
 <meta name="description" content="Search the Canadian Open Government Portal deletion log by title, organization, date or record ID. Find original listings, archived captures and related releases.">
 <link rel="canonical" href="https://coolcode.ca/opendatagraveyard/">
@@ -12,8 +12,8 @@
 <meta property="og:description" content="Search the Canadian Open Government Portal deletion log by title, organization, date or record ID. Find original listings, archived captures and related releases.">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://coolcode.ca/opendatagraveyard/#application","url":"https://coolcode.ca/opendatagraveyard/","name":"Removed Federal Dataset Lookup","alternateName":"Open Data Graveyard","description":"Search the Canadian Open Government Portal deletion log by title, organization, date or record ID. Find original listings, archived captures and related releases.","applicationCategory":"ReferenceApplication","operatingSystem":"Any with a modern browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"}}</script>
-<link rel="stylesheet" href="./style.css">
-<script src="./app.js" type="module"></script>
+<link rel="stylesheet" href="./style.css?v=log2">
+<script src="./app.js?v=log2" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-tool-id="opendatagraveyard">
@@ -24,14 +24,27 @@
 </div></header>
 <main>
 <section class="hero"><div class="wrap">
-  <div><p class="eyebrow">Open Data Graveyard</p><h1>Removed Federal Dataset Lookup<span>.</span></h1><p>Search Canada’s federal deletion log to see when a listing was removed. Try the water quality example below, then open a result to look for archived copies or related releases.</p></div>
-  <div class="hero-stat"><strong id="total">—</strong><span>deletion log entries</span></div>
+  <div><p class="eyebrow">Open Data Graveyard</p><h1>Removed Federal Dataset Lookup</h1><p>Find out when a listing left Canada’s open data portal. Open an entry to look for archived copies or newer releases.</p></div>
+  <div class="hero-stat">
+  <svg aria-hidden="true" viewBox="0 0 280 157" width="280" height="157">
+    <g stroke="#c3a9ff" stroke-width="1.4" fill="none">
+      <path d="M65 42l-28 8 26 97 96-26M42 64l-20 7 27 70"/>
+      <path d="M103 32L65 22l-21 97 111 24 19-86Z" fill="#6f51b5"/>
+      <path d="M178 15L74 27l13 111 112-14-9-76Z" fill="#ab91e2"/>
+    </g>
+    <path fill="#fff7df" d="M96 17H181L205 41V68H191V83H201V99H184V110H196V129H96Z"/>
+    <path fill="#ffbd56" d="M181 17v24h24Z"/>
+    <path fill="#35235b" d="M111 35h47v6h-47zM111 53h74v3h-74zM111 64h61v3h-61zM111 75h71v3h-71zM111 86h50v3h-50Z"/>
+    <g transform="rotate(-13 134 111)"><rect x="72" y="98" width="108" height="27" rx="2" fill="#ffca5e" stroke="#211938" stroke-width="2"/>
+    <text x="126" y="117" text-anchor="middle" fill="#211938" font-size="15" font-family="monospace" letter-spacing="3" font-weight="bold">REMOVED</text></g>
+    <rect x="205" y="53" width="11" height="11" fill="#d5c1ff"/><rect x="219" y="41" width="7" height="7" fill="#fff"/><rect x="198" y="32" width="6" height="6" fill="#bc98ff"/><rect x="237" y="62" width="8" height="8" fill="#ffd561"/><rect x="210" y="75" width="14" height="14" fill="#ffcd60"/><rect x="240" y="81" width="6" height="6" fill="#fff"/><rect x="251" y="48" width="5" height="5" fill="#a8e4ef"/><rect x="266" y="66" width="3" height="3" fill="white"/><rect x="230" y="106" width="10" height="10" fill="#ccb7f4"/><rect x="213" y="115" width="7" height="7" fill="#fff"/><rect x="245" y="115" width="5" height="5" fill="#ffd561"/><rect x="246" y="26" width="4" height="4" fill="white"/>
+  </svg><strong id="total">—</strong><span>deletion log entries</span></div>
 </div></section>
 <div class="wrap workspace">
   <section class="panel" id="search" aria-label="Search records">
    <form id="search-form" role="search">
     <label for="query">Search deleted records</label>
-    <div class="query-row"><input type="search" id="query" placeholder="Try water quality, census, or a record ID" autocomplete="off" maxlength="240"><button type="button" id="clear" class="btn secondary">Clear</button></div>
+    <div class="query-row"><input type="search" id="query" placeholder="Try water quality, census, or a record ID" autocomplete="off" maxlength="240"><button type="button" id="clear" class="btn secondary">Reset all</button></div>
     <div class="chips" id="suggestions" aria-label="Example searches"><span>Try</span><button type="button" data-q="water quality">water quality</button><button type="button" data-q="census">census</button><button type="button" data-q="old growth">old growth</button><button type="button" data-q="transport">transport</button></div>
     <div class="filters">
       <label>Organization<select id="org"><option value="">All organizations</option></select></label>
@@ -41,6 +54,10 @@
     </div>
    </form>
   </section>
+  <section class="panel plot" aria-labelledby="plot-title">
+    <div><h2 id="plot-title">Removals by year</h2><p id="plot-caption">Counts follow the search, organization and month. Choose a year to see its entries.</p><button type="button" id="all-years" aria-pressed="true">All years</button></div>
+    <div id="summary" role="group" aria-label="Matching removals across all years"></div>
+  </section>
   <div class="layout">
     <section aria-labelledby="result-heading">
       <div class="results-head"><div><h2 id="result-heading" tabindex="-1">Removed entries</h2><p id="count" class="stamp" role="status">Loading snapshot…</p></div><button id="surprise" class="btn secondary" disabled>Surprise me</button></div>
@@ -48,9 +65,8 @@
       <div class="pagination" id="pages" hidden><button class="btn secondary" id="prev">Previous</button><span id="page" class="stamp"></span><button class="btn secondary" id="next">Next</button></div>
     </section>
     <aside>
-      <section class="panel"><p class="eyebrow">Timeline</p><h2>Removals by year</h2><div id="summary"></div><p>Choose a year to browse removals within it. The log records catalogue changes and does not state why the records were removed.</p></section>
       <section class="panel" id="source"><p class="eyebrow">Provenance</p><h2>About this snapshot</h2>
-        <p id="snapshot" class="stamp">Publisher and build dates load with the data.</p><p>The government log provides titles, organizations, removal timestamps and IDs. Archival and current search links are leads to check, with no guarantee that a copy exists.</p>
+        <p id="snapshot" class="stamp">Publisher and build dates load with the data.</p><p>The log does not state why a listing was removed. It provides titles, organizations, removal timestamps and IDs. Archival and current search links are leads to check, with no guarantee that a copy exists.</p>
         <a href="https://open.canada.ca/data/en/dataset/2916fad5-ebcc-4c86-b0f3-4f619b29f412">Government source ↗</a><a href="https://open.canada.ca/data/dataset/2916fad5-ebcc-4c86-b0f3-4f619b29f412/resource/d22d2aca-155b-4978-b5c1-1d39837e1993/download/deleted.csv">Download deletion log (CSV) ↗</a><a href="https://coolcode.ca/datasetexplorer/">Explore the current catalogue ↗</a>
       </section>
     </aside>
